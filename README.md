@@ -83,7 +83,7 @@ The `Dockerfile` runs the app with gunicorn on `$PORT`, which suits Cloud Run an
 
 - `scripts/generate_cloudrun_env.py` builds a Cloud Run env-vars file from your local `.env`.
 - `.github/workflows/deploy-cloud-run.yml` builds and deploys on every push to `main`. It is configured for the maintainer's Google Cloud project; change the project, region, service, and identity settings for your own.
-- `.github/workflows/supabase-keep-alive.yml` pings `/api/health` every six hours so a free Supabase project is not paused for inactivity. Point it at your deployment with the `SUPABASE_KEEP_ALIVE_URL` repository variable.
+- `/api/health` does one small database read and returns `{"ok": true}`, or 503 if the database is unreachable. Supabase pauses free projects after about a week without activity, so point an uptime monitor at it (the maintainer's deployment uses a Google Cloud Monitoring uptime check). Avoid GitHub's scheduled workflows for this: GitHub turns them off in public repositories after 60 days without commits.
 
 Give the hosted Anthropic key its own workspace with spend limits, and rotate it if it is ever exposed.
 
